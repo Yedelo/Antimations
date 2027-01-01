@@ -176,7 +176,8 @@ public class AntimationsConfig extends Config {
         description = "The multiplier to modify limb movements by.",
         category = "Other",
         min = -2f,
-        max = 2f
+        max = 2f,
+        step = 0.1f
     )
     public float cancelLimbScalingMultiplier = 0f;
 
@@ -199,7 +200,8 @@ public class AntimationsConfig extends Config {
         description = "The multiplier to modify limb movements by.",
         category = "Other",
         min = -2f,
-        max = 2f
+        max = 2f,
+        step = 0.1f
     )
     public float weirderLimbScalingMultiplier = 0f;
 }

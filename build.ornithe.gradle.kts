@@ -3,6 +3,7 @@ import org.gradle.api.tasks.Copy
 import org.gradle.internal.Actions.set
 import org.gradle.kotlin.dsl.invoke
 import kotlin.reflect.KProperty
+import me.modmuss50.mpp.ReleaseType
 
 // in stonecutter.gradle.kts
 class CommonProperty<T> {
@@ -17,6 +18,9 @@ val oneconfigVersion by CommonProperty<String>()
 val rangedVersion by CommonProperty<Boolean>()
 val maxMc by CommonProperty<String?>()
 val finalFileName by CommonProperty<String>()
+val modrinthReadme by CommonProperty<String>()
+val versionType: String by project
+val modrinthId: String by project
 val license: String by project
 val javaVersion = JavaVersion.VERSION_25
 val oslVersion = sc.properties["versions.osl"]
@@ -58,6 +62,7 @@ plugins {
     id("ploceus") version "1.17.4"
     id("dev.deftu.gradle.tools.bloom") version "2.73.0"
     id("dev.deftu.gradle.tools.ducks") version "2.73.0"
+    id("me.modmuss50.mod-publish-plugin")
 }
 
 ploceus {
@@ -137,6 +142,36 @@ tasks {
     remapJar {
         archiveFileName = finalFileName
         // manifest.attributes(mapOf())
+    }
+}
+
+publishMods {
+    file.set(tasks.remapJar.flatMap { it.archiveFile })
+    changelog.set(rootProject.file("CHANGELOG.md").readText())
+    type.set(ReleaseType.of(versionType))
+    modLoaders.add("ornithe")
+    modrinth {
+        displayName.set("$modName ${project.version.toString()}")
+        accessToken = System.getenv("MODRINTH_TOKEN")
+        projectId.set(modrinthId)
+        environment = CLIENT_ONLY
+        projectDescription = modrinthReadme
+        if (rangedVersion) {
+            minecraftVersionRange {
+                start = sc.current.version
+                end = maxMc
+            }
+        }
+        else {
+            minecraftVersions.add(sc.current.version)
+        }
+
+        requires("oneconfig")
+    }
+
+    github {
+        accessToken.set(providers.environmentVariable("GITHUB_TOKEN"))
+        parent(project(":").tasks.named("publishGithub"))
     }
 }
 

@@ -1,7 +1,5 @@
-## **5.0.0**
+## **5.1.0**
 
-- New icon!
-- Drop 1.8.9 forge support
-- Advantimations parity:
-  - Rewrite the mod to only interact with rendering instead of interacting with server logical swings
-- Remove modmenu recommend
+- Improve icon!
+- Fix cancel/weirder limb movements multiplying entity attributes instead of render time attributes, causing the values to overflow
+- Set scaling multiplier steps to 0.1 so they can be configured properly
